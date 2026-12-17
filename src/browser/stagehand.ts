@@ -23,7 +23,7 @@ export class StagehandAdapter {
         const stagehand = await sdk.Stagehand.create({
           browser,
           model: {
-            modelName: config.STAGEHAND_MODEL,
+            modelName: config.STAGEHAND_MODEL as `openai/${string}` | `anthropic/${string}` | `google/${string}` | `groq/${string}` | `cerebras/${string}`,
             apiKey: config.STAGEHAND_MODEL_API_KEY
           }
         });
