@@ -12,14 +12,14 @@ M.GH.AL WebPilot is an independent browser-automation and MCP platform in the M.
 - **Task runner** — executes ordered steps and records task outcomes.
 - **Logging** — structured operational logs with secret redaction.
 
-Playwright is the deterministic browser runtime. Stagehand v4 is exposed through an isolated AI-action adapter with its own managed browser lifecycle; it is not silently attached to the Playwright page. Enable it explicitly with `STAGEHAND_ENABLED=true` and configure the provider key required by your Stagehand model setup.
+Playwright is the deterministic browser runtime. Stagehand v4 is exposed through an isolated AI-action adapter with its own managed browser lifecycle; it is not silently attached to the Playwright page. Enable it explicitly with `STAGEHAND_ENABLED=true` and configure `STAGEHAND_MODEL` and `STAGEHAND_MODEL_API_KEY` for the chosen provider.
 
 ## Requirements
 
 - Node.js 22+
 - npm 10+
 - Chromium installed by Playwright (`npx playwright install chromium`)
-- An AI provider key only when enabling Stagehand features.
+- An AI provider key and model identifier only when enabling Stagehand features.
 
 ## Quick start
 
