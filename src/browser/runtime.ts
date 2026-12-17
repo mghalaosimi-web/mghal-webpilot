@@ -6,7 +6,8 @@ import { log } from "../logger.js";
 function isPrivateIpv4(host: string): boolean {
   if (isIP(host) !== 4) return false;
   const octets = host.split(".").map(Number);
-  const [a, b] = octets;
+  const a = octets[0]!;
+  const b = octets[1]!;
   return a === 0 || a === 10 || a === 127 || a >= 224 ||
     (a === 100 && b! >= 64 && b! <= 127) ||
     (a === 169 && b === 254) ||
