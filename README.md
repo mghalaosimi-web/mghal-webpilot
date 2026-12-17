@@ -38,6 +38,12 @@ The default local configuration opens visible Chromium and allows the official p
 
 See [Local Setup](docs/LOCAL-SETUP.md) for first-use calls and configuration details.
 
+## AI-driven browser engine
+
+The project also exposes [Vercel Labs agent-browser](https://github.com/vercel-labs/agent-browser) as an optional upstream MCP server. It is Apache-2.0 licensed and provides a persistent Chromium session, accessibility snapshots, semantic actions, screenshots, recordings, and other browser tools. The connected AI host supplies the reasoning; no second paid hosted agent is needed.
+
+See [Agent Browser MCP Engine](docs/AGENT-BROWSER-MCP.md) for installation, allowlist configuration, and the important distinction between a local MCP host and a direct ChatGPT connection.
+
 ## MCP tools
 
 - `browser_navigate`, `browser_click`, `browser_type`
