@@ -12,7 +12,7 @@ M.GH.AL WebPilot is an independent browser-automation and MCP platform in the M.
 - **Task runner** — executes ordered steps and records task outcomes.
 - **Logging** — structured operational logs with secret redaction.
 
-The first release uses Playwright as the reliable execution engine. Stagehand is isolated behind an adapter boundary so its SDK lifecycle can evolve independently.
+Playwright is the deterministic browser runtime. Stagehand v4 is exposed through an isolated AI-action adapter with its own managed browser lifecycle; it is not silently attached to the Playwright page. Enable it explicitly with `STAGEHAND_ENABLED=true` and configure the provider key required by your Stagehand model setup.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ The default MCP transport is stdio. Configure the server in an MCP-compatible ho
 - `browser_snapshot`
 - `browser_screenshot`
 - `browser_extract`
-- `browser_run_task`
+- `browser_ai_act` (optional Stagehand session; enabled explicitly)\n- `browser_run_task`
 - `browser_task_status`
 - `browser_task_logs`
 - `browser_close`
