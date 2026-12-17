@@ -10,6 +10,19 @@
         "BROWSER_HEADLESS": "false",
         "BROWSER_ALLOWED_HOSTS": "mghalaosimi-web.vercel.app"
       }
+    },
+    "mghal-agent-browser": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/node_modules/.bin/agent-browser",
+      "args": [
+        "mcp",
+        "--tools",
+        "all"
+      ],
+      "env": {
+        "AGENT_BROWSER_ALLOWED_DOMAINS": "mghalaosimi-web.vercel.app",
+        "AGENT_BROWSER_CONTENT_BOUNDARIES": "1"
+      }
     }
   }
 }
