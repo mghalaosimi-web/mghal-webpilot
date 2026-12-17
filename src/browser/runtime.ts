@@ -28,8 +28,8 @@ function isPrivateIpv6(host: string): boolean {
 }
 
 export class BrowserRuntime {
-  private browser?: Browser;
-  private context?: BrowserContext;
+  private browser: Browser | undefined;
+  private context: BrowserContext | undefined;
   private readonly pages = new Map<string, Page>();
 
   async ensureStarted(): Promise<void> {
