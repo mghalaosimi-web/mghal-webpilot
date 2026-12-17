@@ -9,7 +9,8 @@ const schema = z.object({
   BROWSER_MAX_PAGES: z.coerce.number().int().min(1).max(20).default(5),
   BROWSER_ALLOWED_HOSTS: z.string().default(""),
   STAGEHAND_ENABLED: z.string().default("false").transform((v) => v === "true"),
-  STAGEHAND_MODEL_API_KEY: z.string().optional()
+  STAGEHAND_MODEL_API_KEY: z.string().optional(),
+  STAGEHAND_MODEL: z.string().default("openai/gpt-4.1")
 });
 
 const parsed = schema.parse(process.env);
