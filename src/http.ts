@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { BrowserRuntime } from "./browser/runtime.js";
 import { createMcpServer } from "./mcp/server.js";
 import { TaskRunner } from "./tasks/runner.js";
@@ -12,6 +13,13 @@ import { log } from "./logger.js";
 const browser = new BrowserRuntime();
 const tasks = new TaskRunner(browser);
 const stagehand = new StagehandAdapter();
+
+type McpSession = {
+  server: McpServer;
+  transport: NodeStreamableHTTPServerTransport;
+  lastSeenAt: number;
+};
+const sessions = new Map<string, McpSession>();
 
 function secureTokenEqual(provided: string, expected: string): boolean {
   const a = Buffer.from(provided);
@@ -53,18 +61,51 @@ async function handleMcpRequest(req: IncomingMessage, res: ServerResponse): Prom
     return;
   }
 
-  const mcp = createMcpServer(browser, tasks, stagehand);
-  const transport = new NodeStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+  const requestedSessionId = req.headers["mcp-session-id"];
+  if (Array.isArray(requestedSessionId)) {
+    sendJson(res, 400, { error: "Invalid MCP session header." });
+    return;
+  }
+
+  let session = requestedSessionId ? sessions.get(requestedSessionId) : undefined;
+  if (requestedSessionId && !session) {
+    sendJson(res, 404, { error: "MCP session not found or expired." });
+    return;
+  }
+
+  let isNewSession = false;
+  if (!session) {
+    const mcp = createMcpServer(browser, tasks, stagehand);
+    const transport = new NodeStreamableHTTPServerTransport({ sessionIdGenerator: () => randomUUID(), enableJsonResponse: true });
+    session = { server: mcp, transport, lastSeenAt: Date.now() };
+    transport.onclose = () => {
+      const id = transport.sessionId;
+      if (id) sessions.delete(id);
+      void mcp.close().catch((error) => log("warn", "MCP session cleanup failed", { error: String(error) }));
+    };
+    try {
+      await mcp.connect(transport);
+      isNewSession = true;
+    } catch (error) {
+      log("error", "Unable to initialize remote MCP session", { error: String(error) });
+      sendJson(res, 500, { error: "Unable to initialize MCP session." });
+      return;
+    }
+  }
+
+  session.lastSeenAt = Date.now();
   try {
-    await mcp.connect(transport);
-    await transport.handleRequest(req, res);
+    await session.transport.handleRequest(req, res);
+    if (isNewSession && session.transport.sessionId) {
+      sessions.set(session.transport.sessionId, session);
+    }
   } catch (error) {
     log("error", "Remote MCP request failed", { error: error instanceof Error ? error.message : String(error) });
     if (!res.headersSent) sendJson(res, 500, { error: "MCP request failed" });
     else if (!res.writableEnded) res.end();
-  } finally {
-    try { await transport.close(); } catch (error) { log("warn", "MCP transport cleanup failed", { error: String(error) }); }
-    try { await mcp.close(); } catch (error) { log("warn", "MCP server cleanup failed", { error: String(error) }); }
+    if (isNewSession) {
+      try { await session.transport.close(); } catch { /* preserve the original request error */ }
+    }
   }
 }
 
@@ -86,12 +127,28 @@ const httpServer = createServer((req, res) => {
   void handleMcpRequest(req, res);
 });
 
+const sessionReaper = setInterval(() => {
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  for (const [id, session] of sessions) {
+    if (session.lastSeenAt < cutoff) {
+      sessions.delete(id);
+      void session.transport.close().catch((error) => log("warn", "Expired MCP session cleanup failed", { sessionId: id, error: String(error) }));
+    }
+  }
+}, 60_000);
+sessionReaper.unref();
+
 let shuttingDown = false;
 async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
+  clearInterval(sessionReaper);
   log("info", "Shutting down remote WebPilot", { signal });
   await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+  for (const [id, session] of sessions) {
+    try { await session.transport.close(); } catch (error) { log("warn", "MCP session shutdown failed", { sessionId: id, error: String(error) }); }
+  }
+  sessions.clear();
   for (const [name, close] of [
     ["Stagehand", () => stagehand.close()],
     ["Chromium", () => browser.close()]
