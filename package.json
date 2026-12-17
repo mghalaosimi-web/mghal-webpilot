@@ -1,0 +1,28 @@
+{
+  "name": "@mghal/webpilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "M.GH.AL WebPilot — browser automation and MCP platform",
+  "type": "module",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@browserbasehq/stagehand": "^4.5.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "playwright": "^1.57.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^6.0.0",
+    "vitest": "^4.0.15"
+  }
+}
