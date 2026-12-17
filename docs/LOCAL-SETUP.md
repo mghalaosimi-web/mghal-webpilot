@@ -51,7 +51,11 @@ The server is a standard MCP stdio process. A compatible host can launch it with
 
 Build first with `npm run build`. Do not expose the stdio process over a public network.
 
-## Remote MCP endpoint\n\nTo expose this project over authenticated Streamable HTTP, copy `.env.example` to `.env`, set a long random `MCP_AUTH_TOKEN`, then run `npm run build` and `npm run start:http`. The endpoint is `http://127.0.0.1:3000/mcp` for local testing. For ChatGPT, deploy with HTTPS and follow [Self-hosted Remote MCP](SELF-HOSTED-REMOTE-MCP.md).\n\n## Optional Stagehand
+## Remote MCP endpoint
+
+To expose this project over authenticated Streamable HTTP, copy `.env.example` to `.env`, set a long random `MCP_AUTH_TOKEN`, then run `npm run build` and `npm run start:http`. The endpoint is `http://127.0.0.1:3000/mcp` for local testing. For ChatGPT, deploy with HTTPS and follow [Self-hosted Remote MCP](SELF-HOSTED-REMOTE-MCP.md).
+
+## Optional Stagehand
 
 Stagehand is disabled by default. To enable AI-assisted actions, set:
 
