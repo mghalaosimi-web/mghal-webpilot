@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "mghal-webpilot": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/dist/index.js"
+      ],
+      "env": {
+        "BROWSER_HEADLESS": "false",
+        "BROWSER_ALLOWED_HOSTS": "mghalaosimi-web.vercel.app"
+      }
+    }
+  }
+}
