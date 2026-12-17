@@ -39,14 +39,14 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
 function isAuthorized(req: IncomingMessage): boolean {
   const authorization = req.headers.authorization ?? "";
   const match = /^Bearer (.+)$/i.exec(authorization);
-  if (config.MCP_AUTH_TOKEN) return Boolean(match && secureTokenEqual(match[1], config.MCP_AUTH_TOKEN));
+  if (config.MCP_AUTH_TOKEN) return Boolean(match && secureTokenEqual(match[1] ?? "", config.MCP_AUTH_TOKEN));
   return config.NODE_ENV !== "production" && isLoopback(req.socket.remoteAddress);
 }
 
 function isAllowedHost(req: IncomingMessage): boolean {
   const rawHost = req.headers.host?.toLowerCase();
   if (!rawHost) return false;
-  const hostname = rawHost.startsWith("[") ? rawHost.slice(1, rawHost.indexOf("]")) : rawHost.split(":")[0];
+  const hostname = rawHost.startsWith("[") ? rawHost.slice(1, rawHost.indexOf("]")) : (rawHost.split(":")[0] ?? "");
   return config.mcpAllowedHosts.length === 0 || config.mcpAllowedHosts.includes(hostname);
 }
 
