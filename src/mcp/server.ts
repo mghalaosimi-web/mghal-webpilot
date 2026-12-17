@@ -1,13 +1,14 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { BrowserRuntime } from "../browser/runtime.js";
+import { StagehandAdapter } from "../browser/stagehand.js";
 import { TaskRunner, type TaskStep } from "../tasks/runner.js";
 import { log } from "../logger.js";
 
 const text = (value: unknown) => ({ content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const selectorSchema = z.string().min(1).max(1_000);
 
-export function createMcpServer(browser: BrowserRuntime, tasks: TaskRunner): McpServer {
+export function createMcpServer(browser: BrowserRuntime, tasks: TaskRunner, stagehand: StagehandAdapter): McpServer {
   const server = new McpServer({ name: "mghal-webpilot", version: "0.1.0" });
 
   server.registerTool("browser_navigate", {
@@ -61,6 +62,14 @@ export function createMcpServer(browser: BrowserRuntime, tasks: TaskRunner): Mcp
     inputSchema: z.object({ selector: selectorSchema, pageId: z.string().default("default"), limit: z.number().int().min(1).max(100).default(20) })
   }, async ({ selector, pageId, limit }) => {
     try { const values = await (await browser.page(pageId)).locator(selector).allInnerTexts(); return text(values.slice(0, limit)); }
+    catch (error) { return text({ error: error instanceof Error ? error.message : String(error) }); }
+  });
+
+  server.registerTool("browser_ai_act", {
+    description: "Use Stagehand AI to perform an instruction in its separately managed browser session. Requires STAGEHAND_ENABLED=true and a configured model API key.",
+    inputSchema: z.object({ instruction: z.string().min(1).max(4_000) })
+  }, async ({ instruction }) => {
+    try { return text(await stagehand.act(instruction)); }
     catch (error) { return text({ error: error instanceof Error ? error.message : String(error) }); }
   });
 
