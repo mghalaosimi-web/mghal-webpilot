@@ -30,6 +30,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - run: npm ci --no-audit --no-fund --legacy-peer-deps
+      - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
