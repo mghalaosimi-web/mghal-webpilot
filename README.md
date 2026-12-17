@@ -36,7 +36,9 @@ The repository includes `.vscode/mcp.json`. Open the repository folder in VS Cod
 
 The default local configuration opens visible Chromium and allows the official portfolio host `mghalaosimi-web.vercel.app`. Edit `BROWSER_ALLOWED_HOSTS` in `.vscode/mcp.json` to authorize other sites you own or are permitted to test.
 
-See [Local Setup](docs/LOCAL-SETUP.md) for first-use calls and configuration details.\n\nFor a self-hosted endpoint that ChatGPT can connect to, see [Self-hosted Remote MCP](docs/SELF-HOSTED-REMOTE-MCP.md). The remote endpoint is part of this repository and is exposed at `/mcp` using Streamable HTTP with bearer authentication.
+See [Local Setup](docs/LOCAL-SETUP.md) for first-use calls and configuration details.
+
+For a self-hosted endpoint that ChatGPT can connect to, see [Self-hosted Remote MCP](docs/SELF-HOSTED-REMOTE-MCP.md). The remote endpoint is part of this repository and is exposed at `/mcp` using Streamable HTTP with bearer authentication.
 
 ## MCP tools
 
@@ -53,7 +55,8 @@ Copy `.env.example` to `.env` when running outside a host-managed MCP configurat
 - `BROWSER_ALLOWED_HOSTS`: comma-separated host allowlist.
 - `BROWSER_HEADLESS`: run Chromium without a visible window.
 - `STAGEHAND_ENABLED`: opt in to Stagehand.
-- `STAGEHAND_MODEL` and `STAGEHAND_MODEL_API_KEY`: Stagehand model configuration.\n- `MCP_HOST`, `MCP_PORT`, `MCP_AUTH_TOKEN`, `MCP_ALLOWED_HOSTS`: remote MCP listener configuration.
+- `STAGEHAND_MODEL` and `STAGEHAND_MODEL_API_KEY`: Stagehand model configuration.
+- `MCP_HOST`, `MCP_PORT`, `MCP_AUTH_TOKEN`, `MCP_ALLOWED_HOSTS`: remote MCP listener configuration.
 
 ## Security
 
