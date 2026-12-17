@@ -3,7 +3,6 @@
  * The adapter is intentionally isolated from the deterministic Playwright runtime.
  */
 import { config } from "../config.js";
-import { assertSafeBrowserUrl } from "./runtime.js";
 
 export class StagehandAdapter {
   private instance: { act: (instruction: string) => Promise<unknown>; close: () => Promise<void> } | undefined;
@@ -21,14 +20,6 @@ export class StagehandAdapter {
       const sdk = await import("@browserbasehq/stagehand");
       const browser = await sdk.localBrowser.launch({ headless: config.BROWSER_HEADLESS });
       try {
-        await browser.context.route("**/*", async (route) => {
-          try {
-            assertSafeBrowserUrl(route.request().url());
-            await route.continue();
-          } catch {
-            await route.abort("blockedbyclient");
-          }
-        });
         const stagehand = await sdk.Stagehand.create({
           browser,
           model: {
