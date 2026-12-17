@@ -2,24 +2,22 @@
 
 **Your Browser. Your Intelligence. Your Automation.**
 
-M.GH.AL WebPilot is an independent browser-automation and MCP platform in the M.GH.AL Technology Ecosystem. It combines deterministic browser control with optional AI-assisted page understanding.
+M.GH.AL WebPilot is an independent browser automation and MCP platform in the M.GH.AL Technology Ecosystem.
 
 ## Architecture
 
-- **Playwright** — deterministic Chromium automation and browser lifecycle.
-- **Stagehand** — optional AI-assisted browser understanding and extraction.
-- **MCP** — exposes browser capabilities to compatible AI hosts over stdio.
-- **Task runner** — executes ordered steps and records task outcomes.
-- **Logging** — structured operational logs with secret redaction.
-
-Playwright is the deterministic browser runtime. Stagehand v4 is exposed through an isolated AI-action adapter with its own managed browser lifecycle; it is not silently attached to the Playwright page. Enable it explicitly with `STAGEHAND_ENABLED=true` and configure `STAGEHAND_MODEL` and `STAGEHAND_MODEL_API_KEY` for the chosen provider.
+- **Playwright** provides deterministic Chromium automation.
+- **Stagehand v4** provides optional AI-assisted browser actions and extraction in its own managed local browser session.
+- **MCP** exposes tools to compatible AI hosts over stdio.
+- **Task Runner** executes ordered browser steps and records outcomes.
+- **Security layer** validates browser destinations, applies request-level URL checks, and supports an explicit host allowlist.
 
 ## Requirements
 
 - Node.js 22+
 - npm 10+
-- Chromium installed by Playwright (`npx playwright install chromium`)
-- An AI provider key and model identifier only when enabling Stagehand features.
+- Chromium installed by Playwright: `npx playwright install chromium`
+- A model provider API key only when enabling Stagehand.
 
 ## Quick start
 
@@ -27,36 +25,40 @@ Playwright is the deterministic browser runtime. Stagehand v4 is exposed through
 npm install
 npx playwright install chromium
 cp .env.example .env
+npm run typecheck
+npm test
 npm run build
 npm start
 ```
 
-The default MCP transport is stdio. Configure the server in an MCP-compatible host using the command `node` and the absolute path to `dist/index.js`. Do not expose a browser-control server to an untrusted network.
+The server uses MCP stdio transport. Configure an MCP-compatible host with command `node` and the absolute path to `dist/index.js`.
 
 ## MCP tools
 
-- `browser_navigate`
-- `browser_click`
-- `browser_type`
-- `browser_snapshot`
-- `browser_screenshot`
-- `browser_extract`
-- `browser_ai_act` (optional Stagehand session; enabled explicitly)\n- `browser_run_task`
-- `browser_task_status`
-- `browser_task_logs`
+- `browser_navigate`, `browser_click`, `browser_type`
+- `browser_snapshot`, `browser_screenshot`, `browser_extract`
+- `browser_ai_act` (optional Stagehand session)
+- `browser_run_task`, `browser_task_status`, `browser_task_logs`
 - `browser_close`
 
 ## Configuration
 
-See [.env.example](.env.example). Browser sessions are local and in-memory in this initial release. Persistent authenticated profiles, remote browser hosting, and multi-tenant session isolation are intentionally not enabled by default.
+Copy `.env.example` to `.env`.
 
-## Security model
+- `BROWSER_ALLOWED_HOSTS`: comma-separated host allowlist. Strongly recommended for production.
+- `BROWSER_HEADLESS`: run Chromium without a visible window.
+- `STAGEHAND_ENABLED`: opt in to Stagehand.
+- `STAGEHAND_MODEL` and `STAGEHAND_MODEL_API_KEY`: Stagehand model configuration.
 
-- Only navigate to destinations you trust.
-- Do not use this server with untrusted MCP clients.
-- Browser actions can submit forms or change remote state. Review workflows before running them.
-- Secrets are read from environment variables and must never be committed.
-- The server does not bypass CAPTCHAs, authentication, paywalls, or site access controls.
+## Security
+
+- Browser-control tools can interact with real accounts and submit forms. Use only with trusted MCP clients.
+- Requests to localhost, private/link-local IP literals, and cloud metadata hostnames are blocked in the Playwright runtime.
+- Configure `BROWSER_ALLOWED_HOSTS` to constrain destinations further.
+- The URL guard does not replace network-level egress controls or DNS-resolution protections. For production, run the browser in an isolated container/network with outbound firewall rules.
+- Do not expose the MCP process or browser debugging endpoints to an untrusted network.
+- Never commit API keys, cookies, or authenticated browser profiles.
+- WebPilot does not bypass CAPTCHAs, authentication, paywalls, or access controls.
 
 ## Development
 
@@ -64,11 +66,12 @@ See [.env.example](.env.example). Browser sessions are local and in-memory in th
 npm run dev
 npm run typecheck
 npm test
+npm run build
 ```
 
 ## Project status
 
-Initial engineering foundation. Core Playwright tools and MCP stdio transport are implemented in this repository; Stagehand integration remains an optional adapter and requires provider configuration before AI operations can run.
+Initial engineering foundation. Playwright MCP tools, task execution, URL policy, and optional Stagehand adapter are implemented. Run CI and integration tests before production deployment.
 
 ## Identity
 
