@@ -53,7 +53,7 @@ Copy `.env.example` to `.env`.
 ## Security
 
 - Browser-control tools can interact with real accounts and submit forms. Use only with trusted MCP clients.
-- Requests to localhost, private/link-local IP literals, and cloud metadata hostnames are blocked in the Playwright runtime.
+- The Playwright runtime blocks requests to localhost, private/link-local IP literals, and cloud metadata hostnames. Stagehand currently uses its own SDK-managed browser context and does not yet share this request interceptor; only enable `browser_ai_act` with trusted instructions and an isolated network environment.
 - Configure `BROWSER_ALLOWED_HOSTS` to constrain destinations further.
 - The URL guard does not replace network-level egress controls or DNS-resolution protections. For production, run the browser in an isolated container/network with outbound firewall rules.
 - Do not expose the MCP process or browser debugging endpoints to an untrusted network.
