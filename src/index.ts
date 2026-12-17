@@ -18,14 +18,25 @@ async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
   log("info", "Shutting down WebPilot", { signal });
-  try {
-    await stagehand.close();
-    await browser.close();
-    await transport.close();
-  } catch (error) {
-    log("error", "Shutdown encountered an error", { error: error instanceof Error ? error.message : String(error) });
-    process.exitCode = 1;
+
+  const cleanup: Array<[string, () => Promise<void>]> = [
+    ["Stagehand", () => stagehand.close()],
+    ["Chromium", () => browser.close()],
+    ["MCP transport", () => transport.close()]
+  ];
+  let failed = false;
+
+  for (const [name, close] of cleanup) {
+    try {
+      await close();
+      log("info", `${name} closed`);
+    } catch (error) {
+      failed = true;
+      log("error", `${name} shutdown failed`, { error: error instanceof Error ? error.message : String(error) });
+    }
   }
+
+  if (failed) process.exitCode = 1;
 }
 
 process.once("SIGINT", () => void shutdown("SIGINT"));
