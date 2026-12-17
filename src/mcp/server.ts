@@ -103,8 +103,10 @@ export function createMcpServer(browser: BrowserRuntime, tasks: TaskRunner, stag
   }, async ({ pageId, all }) => {
     try {
       if (all) {
-        await stagehand.close();
-        await browser.close();
+        const errors: string[] = [];
+        try { await stagehand.close(); } catch (error) { errors.push(`Stagehand: ${String(error)}`); }
+        try { await browser.close(); } catch (error) { errors.push(`Chromium: ${String(error)}`); }
+        if (errors.length) return text({ success: false, errors });
       } else await browser.closePage(pageId ?? "default");
       return text({ success: true, closed: all ? "browser" : pageId ?? "default" });
     } catch (error) { log("error", "Browser close failed", { error: String(error) }); return text({ error: String(error) }); }
