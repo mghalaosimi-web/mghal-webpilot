@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:mcp": "node scripts/mcp-smoke.mjs",
-    "start:http": "node dist/http.js"
+    "start:http": "node dist/http.js",
+    "test:mcp:http": "node scripts/http-mcp-smoke.mjs"
   },
   "dependencies": {
     "@browserbasehq/stagehand": "^4.5.0",
