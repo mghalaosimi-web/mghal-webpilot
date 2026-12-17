@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { BrowserRuntime } from "./browser/runtime.js";
 import { createMcpServer } from "./mcp/server.js";
