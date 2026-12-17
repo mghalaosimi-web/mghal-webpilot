@@ -14,4 +14,5 @@ run(npx, ["playwright", "install", "chromium"]);
 run(npm, ["run", "typecheck"]);
 run(npm, ["test"]);
 run(npm, ["run", "build"]);
+run(npm, ["run", "test:mcp"]);
 console.log("\nM.GH.AL WebPilot setup completed. Open this folder in VS Code and start the mghal-webpilot MCP server.");
