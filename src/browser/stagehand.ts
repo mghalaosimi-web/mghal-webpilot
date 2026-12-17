@@ -54,6 +54,6 @@ export class StagehandAdapter {
     this.instance = undefined;
     this.browserHandle = undefined;
     if (instance) await instance.close();
-    if (browser) await browser.close();
+    else if (browser) await browser.close();
   }
 }
