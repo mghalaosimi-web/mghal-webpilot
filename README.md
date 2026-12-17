@@ -16,22 +16,27 @@ M.GH.AL WebPilot is an independent browser automation and MCP platform in the M.
 
 - Node.js 22+
 - npm 10+
-- Chromium installed by Playwright: `npx playwright install chromium`
-- A model provider API key only when enabling Stagehand.
+- Chromium installed by Playwright
+- A model provider API key only when enabling Stagehand
 
 ## Quick start
 
+Clone the repository, then run:
+
 ```bash
-npm install
-npx playwright install chromium
-cp .env.example .env
-npm run typecheck
-npm test
-npm run build
-npm start
+npm install --legacy-peer-deps
+npm run setup
 ```
 
-The server uses MCP stdio transport. Configure an MCP-compatible host with command `node` and the absolute path to `dist/index.js`.
+The setup command installs Playwright Chromium, runs typecheck and tests, and builds the server.
+
+## Connect to VS Code
+
+The repository includes `.vscode/mcp.json`. Open the repository folder in VS Code with MCP support enabled, then start the `mghal-webpilot` server from the MCP controls.
+
+The default local configuration opens visible Chromium and allows the official portfolio host `mghalaosimi-web.vercel.app`. Edit `BROWSER_ALLOWED_HOSTS` in `.vscode/mcp.json` to authorize other sites you own or are permitted to test.
+
+See [Local Setup](docs/LOCAL-SETUP.md) for first-use calls and configuration details.
 
 ## MCP tools
 
@@ -43,9 +48,9 @@ The server uses MCP stdio transport. Configure an MCP-compatible host with comma
 
 ## Configuration
 
-Copy `.env.example` to `.env`.
+Copy `.env.example` to `.env` when running outside a host-managed MCP configuration.
 
-- `BROWSER_ALLOWED_HOSTS`: comma-separated host allowlist. Strongly recommended for production.
+- `BROWSER_ALLOWED_HOSTS`: comma-separated host allowlist.
 - `BROWSER_HEADLESS`: run Chromium without a visible window.
 - `STAGEHAND_ENABLED`: opt in to Stagehand.
 - `STAGEHAND_MODEL` and `STAGEHAND_MODEL_API_KEY`: Stagehand model configuration.
@@ -71,7 +76,7 @@ npm run build
 
 ## Project status
 
-Initial engineering foundation. Playwright MCP tools, task execution, URL policy, and optional Stagehand adapter are implemented. Run CI and integration tests before production deployment.
+Playwright MCP tools, ordered task execution, URL policy, optional Stagehand adapter, and Chromium interaction integration tests are implemented. CI verifies typecheck, tests, Chromium installation, and build. Local MCP-host connection and testing against a user's live website must be performed from the user's development environment.
 
 ## Identity
 
