@@ -102,8 +102,10 @@ export function createMcpServer(browser: BrowserRuntime, tasks: TaskRunner, stag
     inputSchema: z.object({ pageId: z.string().optional(), all: z.boolean().default(false) })
   }, async ({ pageId, all }) => {
     try {
-      if (all) await browser.close();
-      else await browser.closePage(pageId ?? "default");
+      if (all) {
+        await stagehand.close();
+        await browser.close();
+      } else await browser.closePage(pageId ?? "default");
       return text({ success: true, closed: all ? "browser" : pageId ?? "default" });
     } catch (error) { log("error", "Browser close failed", { error: String(error) }); return text({ error: String(error) }); }
   });
