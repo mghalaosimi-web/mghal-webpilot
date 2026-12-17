@@ -11,6 +11,7 @@ function run(command, args) {
 }
 
 run(npx, ["playwright", "install", "chromium"]);
+run(npx, ["agent-browser", "install"]);
 run(npm, ["run", "typecheck"]);
 run(npm, ["test"]);
 run(npm, ["run", "build"]);

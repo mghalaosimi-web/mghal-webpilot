@@ -22,7 +22,7 @@ npm run build
 
 ## Connect in VS Code
 
-The repository includes `.vscode/mcp.json`. Open the repository folder in VS Code. The MCP server is named `mghal-webpilot`; start it from the MCP server controls.
+The repository includes `.vscode/mcp.json`. Open the repository folder in VS Code. Start `mghal-webpilot` for the custom Playwright tools and `mghal-agent-browser` for the bundled agent-browser tool catalog. Both binaries are installed from this repository's dependencies; no global agent-browser install is required.
 
 The config starts Chromium in visible mode and initially allows only:
 
@@ -50,6 +50,10 @@ The server is a standard MCP stdio process. A compatible host can launch it with
 - Working directory: repository root (recommended)
 
 Build first with `npm run build`. Do not expose the stdio process over a public network.
+
+## Remote MCP endpoint
+
+To expose this project over authenticated Streamable HTTP, copy `.env.example` to `.env`, set a long random `MCP_AUTH_TOKEN`, then run `npm run build` and `npm run start:http`. The endpoint is `http://127.0.0.1:3000/mcp` for local testing. For ChatGPT, deploy with HTTPS and follow [Self-hosted Remote MCP](SELF-HOSTED-REMOTE-MCP.md).
 
 ## Optional Stagehand
 

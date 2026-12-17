@@ -28,7 +28,7 @@ npm install --legacy-peer-deps
 npm run setup
 ```
 
-The setup command installs Playwright Chromium, runs typecheck and tests, and builds the server.
+The setup command installs Playwright Chromium and agent-browser's Chrome for Testing, runs typecheck and tests, and builds the server.
 
 ## Connect to VS Code
 
@@ -37,6 +37,8 @@ The repository includes `.vscode/mcp.json`. Open the repository folder in VS Cod
 The default local configuration opens visible Chromium and allows the official portfolio host `mghalaosimi-web.vercel.app`. Edit `BROWSER_ALLOWED_HOSTS` in `.vscode/mcp.json` to authorize other sites you own or are permitted to test.
 
 See [Local Setup](docs/LOCAL-SETUP.md) for first-use calls and configuration details.
+
+For a self-hosted endpoint that ChatGPT can connect to, see [Self-hosted Remote MCP](docs/SELF-HOSTED-REMOTE-MCP.md). The remote endpoint is part of this repository and is exposed at `/mcp` using Streamable HTTP with bearer authentication.
 
 ## MCP tools
 
@@ -54,6 +56,7 @@ Copy `.env.example` to `.env` when running outside a host-managed MCP configurat
 - `BROWSER_HEADLESS`: run Chromium without a visible window.
 - `STAGEHAND_ENABLED`: opt in to Stagehand.
 - `STAGEHAND_MODEL` and `STAGEHAND_MODEL_API_KEY`: Stagehand model configuration.
+- `MCP_HOST`, `MCP_PORT`, `MCP_AUTH_TOKEN`, `MCP_ALLOWED_HOSTS`: remote MCP listener configuration.
 
 ## Security
 
@@ -76,7 +79,7 @@ npm run build
 
 ## Project status
 
-Playwright MCP tools, ordered task execution, URL policy, optional Stagehand adapter, and Chromium interaction integration tests are implemented. CI verifies typecheck, tests, Chromium installation, and build. Local MCP-host connection and testing against a user's live website must be performed from the user's development environment.
+Playwright MCP tools, ordered task execution, URL policy, optional Stagehand adapter, and Chromium interaction integration tests are implemented. CI verifies typecheck, tests, both MCP transports, agent-browser installation, Chromium integration, and build. Local MCP-host connection and testing against a user's live website must be performed from the user's development environment.
 
 ## Identity
 

@@ -10,14 +10,19 @@ const schema = z.object({
   BROWSER_ALLOWED_HOSTS: z.string().default(""),
   STAGEHAND_ENABLED: z.string().default("false").transform((v) => v === "true"),
   STAGEHAND_MODEL_API_KEY: z.string().optional(),
-  STAGEHAND_MODEL: z.string().default("openai/gpt-4.1")
+  STAGEHAND_MODEL: z.string().default("openai/gpt-4.1"),
+  MCP_HOST: z.string().default(process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
+  MCP_PORT: z.coerce.number().int().min(1).max(65535).default(Number(process.env.PORT ?? 3000)),
+  MCP_AUTH_TOKEN: z.string().default(""),
+  MCP_ALLOWED_HOSTS: z.string().default("localhost,127.0.0.1")
 });
 
 const parsed = schema.parse(process.env);
 
 export const config = {
   ...parsed,
-  allowedHosts: parsed.BROWSER_ALLOWED_HOSTS.split(",").map((host) => host.trim().toLowerCase()).filter(Boolean)
+  allowedHosts: parsed.BROWSER_ALLOWED_HOSTS.split(",").map((host) => host.trim().toLowerCase()).filter(Boolean),
+  mcpAllowedHosts: parsed.MCP_ALLOWED_HOSTS.split(",").map((host) => host.trim().toLowerCase()).filter(Boolean)
 };
 
 if (config.STAGEHAND_ENABLED && !config.STAGEHAND_MODEL_API_KEY) {
