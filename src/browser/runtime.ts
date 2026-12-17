@@ -28,6 +28,26 @@ function isPrivateIpv6(host: string): boolean {
     normalized.startsWith("::ffff:192.168.");
 }
 
+
+export function assertSafeBrowserUrl(rawUrl: string): URL {
+  const url = new URL(rawUrl);
+  if (!["http:", "https:"].includes(url.protocol)) throw new Error("Only http and https URLs are allowed");
+  if (url.username || url.password) throw new Error("URLs containing credentials are not allowed");
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") ||
+    hostname === "metadata.google.internal" || hostname === "metadata") {
+    throw new Error("Local and cloud metadata destinations are blocked");
+  }
+  if (isPrivateIpv4(hostname) || isPrivateIpv6(hostname)) {
+    throw new Error("Private, loopback, link-local, and reserved IP destinations are blocked");
+  }
+  if (config.allowedHosts.length > 0 && !config.allowedHosts.some((host) => hostname === host || hostname.endsWith("." + host))) {
+    throw new Error("Destination host is not in BROWSER_ALLOWED_HOSTS");
+  }
+  return url;
+  }
+
+
 export class BrowserRuntime {
   private browser: Browser | undefined;
   private context: BrowserContext | undefined;
@@ -66,21 +86,7 @@ export class BrowserRuntime {
   }
 
   assertAllowedUrl(rawUrl: string): URL {
-    const url = new URL(rawUrl);
-    if (!["http:", "https:"].includes(url.protocol)) throw new Error("Only http and https URLs are allowed");
-    if (url.username || url.password) throw new Error("URLs containing credentials are not allowed");
-    const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-    if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") ||
-        hostname === "metadata.google.internal" || hostname === "metadata") {
-      throw new Error("Local and cloud metadata destinations are blocked");
-    }
-    if (isPrivateIpv4(hostname) || isPrivateIpv6(hostname)) {
-      throw new Error("Private, loopback, link-local, and reserved IP destinations are blocked");
-    }
-    if (config.allowedHosts.length > 0 && !config.allowedHosts.some((host) => hostname === host || hostname.endsWith("." + host))) {
-      throw new Error("Destination host is not in BROWSER_ALLOWED_HOSTS");
-    }
-    return url;
+    return assertSafeBrowserUrl(rawUrl);
   }
 
   async closePage(pageId = "default"): Promise<void> {
